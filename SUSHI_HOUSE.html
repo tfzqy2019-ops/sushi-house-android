@@ -1,0 +1,104 @@
+
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SUSHI HOUSE 点餐</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#f7f4ef;color:#30251f;font-family:Arial,sans-serif}
+header{background:#30251f;color:white;padding:22px 18px}
+header h1{margin:0;font-size:25px}
+header p{margin:6px 0 0;color:#e5c7a6}
+main{max-width:600px;margin:auto;padding:16px}
+h2{font-size:19px}
+.categories{display:flex;gap:8px;overflow:auto;margin:15px 0}
+.categories button,.action{border:0;border-radius:20px;padding:10px 16px;background:#eee3d7;color:#49362b}
+.categories button.active,.action{background:#d85d32;color:white}
+.menu{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.item{background:white;border-radius:14px;padding:12px;box-shadow:0 2px 8px #0000000a}
+.food{height:105px;background:#f2e7dc;border-radius:10px;display:grid;place-items:center;font-size:48px}
+.item h3{font-size:15px;margin:10px 0 5px}
+.price{color:#d85d32;font-weight:bold}
+.item button{width:100%;margin-top:8px;border:0;border-radius:9px;padding:9px;background:#30251f;color:white}
+.cart{margin-top:22px;background:white;padding:16px;border-radius:14px}
+.cartline{display:flex;justify-content:space-between;align-items:center;margin:10px 0}
+.qty button{border:0;background:#eee3d7;padding:5px 10px;border-radius:6px}
+.total{font-size:20px;font-weight:bold;margin:15px 0}
+input,textarea{width:100%;padding:12px;border:1px solid #ddd;border-radius:9px;margin:6px 0;font:inherit}
+.action{width:100%;font-size:16px;margin-top:10px}
+.note{font-size:12px;color:#888;text-align:center;margin:20px}
+</style>
+</head>
+<body>
+<header>
+<h1>🍣 SUSHI HOUSE</h1>
+<p>新鲜寿司 · 日式料理 · 美味送到家</p>
+</header>
+<main>
+<h2>今日菜单</h2>
+<div class="categories">
+<button class="active" onclick="filter('全部',this)">全部</button>
+<button onclick="filter('寿司',this)">寿司</button>
+<button onclick="filter('卷物',this)">卷物</button>
+<button onclick="filter('热食',this)">热食</button>
+</div>
+<div class="menu" id="menu"></div>
+<section class="cart">
+<h2>🛒 我的购物车</h2>
+<div id="cart">还没有选择菜品</div>
+<div class="total" id="total">合计：€0.00</div>
+<h2>订单信息</h2>
+<input id="name" placeholder="您的姓名">
+<input id="phone" placeholder="联系电话">
+<input id="address" placeholder="配送地址">
+<textarea id="remark" placeholder="备注（选填）"></textarea>
+<button class="action" onclick="checkout()">提交模拟订单</button>
+</section>
+<p class="note">SUSHI HOUSE 演示版本 · 不会真实发送订单或收款</p>
+</main>
+<script>
+const foods=[
+{id:1,name:'三文鱼寿司',cat:'寿司',price:5.5,emoji:'🍣'},
+{id:2,name:'加州卷',cat:'卷物',price:7.5,emoji:'🍱'},
+{id:3,name:'鳗鱼寿司',cat:'寿司',price:6.5,emoji:'🍣'},
+{id:4,name:'天妇罗虾卷',cat:'卷物',price:8.5,emoji:'🍤'},
+{id:5,name:'味噌汤',cat:'热食',price:3.5,emoji:'🍜'},
+{id:6,name:'日式煎饺',cat:'热食',price:5,emoji:'🥟'}
+];
+let cart={};
+function renderMenu(category='全部'){
+document.getElementById('menu').innerHTML=foods.filter(f=>category==='全部'||f.cat===category).map(f=>`
+<div class="item">
+<div class="food">${f.emoji}</div>
+<h3>${f.name}</h3>
+<div class="price">€${f.price.toFixed(2)}</div>
+<button onclick="add(${f.id})">加入购物车</button>
+</div>`).join('');
+}
+function filter(cat,btn){
+document.querySelectorAll('.categories button').forEach(b=>b.classList.remove('active'));
+btn.classList.add('active');renderMenu(cat);
+}
+function add(id){cart[id]=(cart[id]||0)+1;renderCart()}
+function change(id,n){cart[id]+=n;if(cart[id]<=0)delete cart[id];renderCart()}
+function renderCart(){
+let entries=Object.entries(cart);
+document.getElementById('cart').innerHTML=entries.length?entries.map(([id,n])=>{
+let f=foods.find(x=>x.id==id);
+return `<div class="cartline"><span>${f.name} × ${n}</span><span class="qty"><button onclick="change(${id},-1)">−</button> ${n} <button onclick="change(${id},1)">+</button></span></div>`;
+}).join(''):'还没有选择菜品';
+let total=entries.reduce((s,[id,n])=>s+foods.find(f=>f.id==id).price*n,0);
+document.getElementById('total').textContent='合计：€'+total.toFixed(2);
+}
+function checkout(){
+if(!Object.keys(cart).length)return alert('请先选择菜品！');
+if(!document.getElementById('name').value.trim())return alert('请填写姓名！');
+if(!document.getElementById('phone').value.trim())return alert('请填写电话！');
+alert('模拟订单提交成功！\n这是演示版本，没有真正发送给餐厅。');
+}
+renderMenu();renderCart();
+</script>
+</body>
+</html>
